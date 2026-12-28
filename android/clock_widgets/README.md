@@ -5,7 +5,7 @@ Chrono, for the home screen and the lock screen widget page:
 
 - **Custom clock**: time, date and the phone's next alarm.
 - **Local | UTC**: a full-width strip with both times and a divider.
-- **Single alarm**: one Chrono alarm you pick, with its UTC time.
+- **Single alarm**: one Chrono alarm you pick, with an on/off switch and its UTC time.
 
 ## Build the APK
 
@@ -49,10 +49,12 @@ with this toolchain.
 | --- | --- |
 | `android/settings.gradle` | includes this module |
 | `android/app/build.gradle` | depends on this module |
+| `lib/main.dart` | exports `alarm_switch.dart`, so it is part of the build |
 | `lib/theme/data/default_color_schemes.dart` | adds `...opusColorSchemes` |
 | `lib/theme/data/default_style_themes.dart` | adds `...opusStyleThemes` |
 
-Everything else is new: this folder and `lib/theme/data/opus_theme.dart`.
+Everything else is new: this folder, `lib/theme/data/opus_theme.dart` and
+`lib/home_widgets/alarm_switch.dart`.
 
 To take upstream updates:
 
@@ -74,3 +76,5 @@ git merge upstream/master
 - The single alarm widget reads Chrono's own alarm file, `alarms.txt`, and never
   writes to it. `AlarmFileWatcher` redraws the widget when Chrono saves that
   file. If upstream changes the format, `ChronoAlarms.kt` is the file to update.
+- The switch on that widget starts a background Dart isolate that runs Chrono's
+  own code for turning an alarm on or off (`alarm_switch.dart`).

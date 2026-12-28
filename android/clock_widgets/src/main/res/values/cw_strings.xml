@@ -5,7 +5,7 @@
     <string name="cw_dual_name">Local | UTC</string>
     <string name="cw_dual_description">Full-width strip with local time and UTC, split by a divider</string>
     <string name="cw_alarm_name">Single alarm</string>
-    <string name="cw_alarm_description">One alarm you pick, with its time here and in UTC</string>
+    <string name="cw_alarm_description">One alarm you pick, with an on/off switch and its UTC time</string>
     <string name="cw_alarm">Alarm</string>
     <string name="cw_alarm_missing">Tap to pick an alarm</string>
     <string name="cw_alarm_off">Off</string>
@@ -15,6 +15,10 @@
     <string name="cw_no_alarms">No alarms yet. Create one in Chrono first.</string>
     <string name="cw_divider">Divider</string>
     <string name="cw_accent_utc">Accent UTC</string>
+    <string name="cw_show_switch">Show on/off switch</string>
+    <string name="cw_switch_side">Switch side</string>
+    <string name="cw_turn_on">Turn alarm on</string>
+    <string name="cw_turn_off">Turn alarm off</string>
     <string name="cw_show_utc">Show UTC time</string>
     <string name="cw_local_label">Local label</string>
     <string name="cw_utc_label">UTC label</string>

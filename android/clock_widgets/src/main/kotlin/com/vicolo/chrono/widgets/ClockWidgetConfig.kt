@@ -95,6 +95,9 @@ data class ClockWidgetConfig(
     val utcLabel: String = "UTC",
     /** Shows the UTC time next to the alarm time. */
     val showUtc: Boolean = true,
+    /** Shows a switch that turns the alarm on and off. */
+    val showSwitch: Boolean = true,
+    val switchLeft: Boolean = true,
     /** See [ChronoAlarm.id]. 0 until an alarm is picked. */
     val alarmId: Long = 0,
 ) {
@@ -138,6 +141,8 @@ data class ClockWidgetConfig(
         .put("localLabel", localLabel)
         .put("utcLabel", utcLabel)
         .put("showUtc", showUtc)
+        .put("showSwitch", showSwitch)
+        .put("switchLeft", switchLeft)
         .put("alarmId", alarmId)
 
     fun save(context: Context, widgetId: Int) =
@@ -180,6 +185,8 @@ data class ClockWidgetConfig(
                 localLabel = json.optString("localLabel", d.localLabel),
                 utcLabel = json.optString("utcLabel", d.utcLabel),
                 showUtc = json.optBoolean("showUtc", d.showUtc),
+                showSwitch = json.optBoolean("showSwitch", d.showSwitch),
+                switchLeft = json.optBoolean("switchLeft", d.switchLeft),
                 alarmId = json.optLong("alarmId", d.alarmId),
             )
         }

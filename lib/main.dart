@@ -21,6 +21,9 @@ import 'package:flutter_boot_receiver/flutter_boot_receiver.dart';
 import 'package:flutter_show_when_locked/flutter_show_when_locked.dart';
 import 'package:timezone/data/latest_all.dart';
 
+// Started by the alarm widget, so it has to be part of the build.
+export 'package:clock_app/home_widgets/alarm_switch.dart';
+
 void main() async {
   // FlutterError.onError = (FlutterErrorDetails details) {
   //   logger.e(details.exception.toString(), stackTrace: details.stack,);

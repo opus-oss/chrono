@@ -46,6 +46,10 @@
                 android:resource="@xml/cw_alarm_widget_info" />
         </receiver>
 
+        <receiver
+            android:name=".AlarmSwitch"
+            android:exported="false" />
+
         <!-- Starts with the app's process and redraws alarm widgets. Serves no data. -->
         <provider
             android:name=".AlarmFileWatcher"

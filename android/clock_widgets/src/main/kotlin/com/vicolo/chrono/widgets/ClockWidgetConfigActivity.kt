@@ -180,6 +180,13 @@ class ClockWidgetConfigActivity : Activity() {
                     update(config.copy(alarmId = alarms[it].id))
                 }
             }
+            toggle(R.string.cw_show_switch, { config.showSwitch }) { update(config.copy(showSwitch = it)) }
+            choice(
+                R.string.cw_switch_side,
+                listOf(getString(R.string.cw_align_start), getString(R.string.cw_align_end)),
+                { if (config.switchLeft) 0 else 1 },
+                visible = { config.showSwitch },
+            ) { update(config.copy(switchLeft = it == 0)) }
             toggle(R.string.cw_show_utc, { config.showUtc }) { update(config.copy(showUtc = it)) }
         }
         section(R.string.cw_section_look) {

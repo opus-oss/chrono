@@ -24,3 +24,12 @@ android {
         jvmTarget = '1.8'
     }
 }
+
+// Only to compile against. The app brings its own copy of the Flutter engine.
+def localProperties = new Properties()
+rootProject.file("local.properties").withInputStream { localProperties.load(it) }
+def engineVersion = new File(localProperties.getProperty("flutter.sdk"), "bin/internal/engine.version").text.trim()
+
+dependencies {
+    compileOnly "io.flutter:flutter_embedding_release:1.0.0-$engineVersion"
+}

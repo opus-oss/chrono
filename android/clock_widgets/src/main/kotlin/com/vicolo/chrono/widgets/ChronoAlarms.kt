@@ -6,7 +6,7 @@ import org.json.JSONObject
 import java.io.File
 import java.util.Calendar
 
-/** One alarm as Chrono saved it. Read only. */
+/** One alarm as Chrono saved it. */
 class ChronoAlarm(
     /** The id of the alarm's one-time schedule. Every alarm has one, whatever its type. */
     val id: Long,
@@ -22,6 +22,10 @@ class ChronoAlarm(
     val snoozed: Boolean,
     val skipped: Boolean,
 ) {
+    /** What the alarm will look like once it is switched. */
+    fun switched(enable: Boolean) =
+        ChronoAlarm(id, label, hour, minute, enable, daily, weekdays, null, snoozed = false, skipped = false)
+
     /** The next ring, or today at the alarm's time if it is off. */
     fun moment(): Long = next ?: Calendar.getInstance().apply {
         set(Calendar.HOUR_OF_DAY, hour)
@@ -30,7 +34,7 @@ class ChronoAlarm(
     }.timeInMillis
 }
 
-/** Reads the alarm list Chrono keeps in its private storage. */
+/** Reads the alarm list Chrono keeps in its private storage. Never writes to it. */
 object ChronoAlarms {
     const val FILE_NAME = "alarms.txt"
     private const val KNOWN = "known_alarms"

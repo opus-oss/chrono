@@ -52,12 +52,13 @@ object ClockWidgetRenderer {
         options: Bundle,
         alarm: ChronoAlarm?,
         onClick: PendingIntent?,
+        onSwitch: PendingIntent?,
     ): RemoteViews {
         val nextAlarm = nextAlarmText(context)
         fun at(width: Int, height: Int) = when (kind) {
             WidgetKind.CLOCK -> render(context, config, width, height, nextAlarm, onClick)
             WidgetKind.DUAL -> DualClockRenderer.render(context, config, width, height, onClick)
-            WidgetKind.ALARM -> AlarmRenderer.render(context, config, width, height, alarm, onClick)
+            WidgetKind.ALARM -> AlarmRenderer.render(context, config, width, height, alarm, onClick, onSwitch)
         }
         val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
         val maxWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)

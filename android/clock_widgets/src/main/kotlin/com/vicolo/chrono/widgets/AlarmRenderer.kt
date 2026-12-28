@@ -28,6 +28,8 @@ object AlarmRenderer {
     private const val DIVIDER_ROOM_DP = 29
     private const val GAP_DP = 11
     private const val ONE_LINE_BELOW_DP = 70
+    private const val SWITCH_WIDTH_DP = 62
+    private const val SWITCH_HEIGHT_DP = 40
 
     fun render(
         context: Context,
@@ -36,12 +38,22 @@ object AlarmRenderer {
         heightDp: Int,
         alarm: ChronoAlarm?,
         onClick: PendingIntent?,
+        onSwitch: PendingIntent? = null,
     ): RemoteViews {
         val padding = 2 * context.resources.getDimension(R.dimen.cw_padding)
-        val width = max(1f, context.dp(if (widthDp > 0) widthDp else 300) - padding)
+        val fullWidth = max(1f, context.dp(if (widthDp > 0) widthDp else 300) - padding)
         val height = max(1f, context.dp(if (heightDp > 0) heightDp else 130) - padding)
-        val body = RemoteViews(context.packageName, R.layout.cw_alarm)
-        body.align(R.id.cw_body, config.alignment)
+        // A low widget has everything on two lines, with the switch beside them.
+        val oneLine = height < context.dp(ONE_LINE_BELOW_DP)
+        val switch = config.showSwitch && alarm != null
+        val switchWidth = if (switch) context.dp(SWITCH_WIDTH_DP) else 0
+        val width = if (oneLine) max(1f, fullWidth - switchWidth) else fullWidth
+        val titleWidth = fullWidth - switchWidth
+        val body = RemoteViews(context.packageName, if (oneLine) R.layout.cw_alarm_low else R.layout.cw_alarm)
+        body.align(R.id.cw_column, config.alignment)
+        // With a switch in its row, the title starts right after it or at the other end.
+        body.align(R.id.cw_title_row, if (switch && !oneLine) ClockAlignment.START else config.alignment)
+        switch(context, body, config, alarm?.takeIf { switch }, onSwitch)
         val perSp = ClockWidgetRenderer.sp(context, 1)
 
         if (alarm == null) {
@@ -63,7 +75,6 @@ object AlarmRenderer {
         val name = alarm.label.ifBlank { context.getString(R.string.cw_alarm) }
         val status = status(context, config, alarm)
         // A low widget has the UTC time next to the alarm time, a taller one below it.
-        val oneLine = height < context.dp(ONE_LINE_BELOW_DP)
         val utcBeside = oneLine && config.showUtc
         val utcBelow = !oneLine && config.showUtc
         val utc = utcText(config, alarm, shade(config.dateColor), if (oneLine) 0.5f else 0.85f)
@@ -78,7 +89,7 @@ object AlarmRenderer {
         val small = if (config.autoSize) (min(height, width * 0.8f) / perSp * 0.15f).toInt().coerceIn(12, 18) else config.alarmSize
         val titleSize = measure(context, title, small)
         val statusSize = measure(context, status, small)
-        val titleScale = min(1f, (width - context.resources.getDimension(R.dimen.cw_icon_gap)) / (titleSize.width + small * 1.2f * perSp))
+        val titleScale = min(1f, (titleWidth - context.resources.getDimension(R.dimen.cw_icon_gap)) / (titleSize.width + small * 1.2f * perSp))
         val utcSmall = if (utcBelow) measure(context, utc, small).width + context.dp(DIVIDER_ROOM_DP) else 0f
         val statusScale = min(1f, width / (statusSize.width + utcSmall))
 
@@ -87,7 +98,8 @@ object AlarmRenderer {
         val utcWidth = if (utcBeside) measure(context, utc, (timeSize * UTC_SCALE).toInt()).width else 0f
         val dividerRoom = if (utcBeside) context.dp(DIVIDER_ROOM_DP) else 0
         val gap = context.dp(GAP_DP)
-        val rows = titleSize.height * titleScale + gap + if (oneLine) 0f else statusSize.height * statusScale + gap + context.dp(4)
+        val switchHeight = if (switch && !oneLine) context.dp(SWITCH_HEIGHT_DP).toFloat() else 0f
+        val rows = max(titleSize.height * titleScale, switchHeight) + gap + if (oneLine) 0f else statusSize.height * statusScale + gap + context.dp(4)
         val timeScale = minOf(
             1f,
             max(1f, width - dividerRoom) / (timeBox.width + utcWidth),
@@ -119,6 +131,36 @@ object AlarmRenderer {
         body.setTextViewText(R.id.cw_when, status)
         body.text(R.id.cw_when, small * statusScale, config.dateColor)
         return ClockWidgetRenderer.frame(context, config, body, onClick)
+    }
+
+    private fun switch(
+        context: Context,
+        body: RemoteViews,
+        config: ClockWidgetConfig,
+        alarm: ChronoAlarm?,
+        onSwitch: PendingIntent?,
+    ) {
+        // The layouts have a switch on either side, and one of them is shown.
+        val left = config.switchLeft
+        body.setViewVisibility(R.id.cw_switch_left, if (alarm != null && left) View.VISIBLE else View.GONE)
+        body.setViewVisibility(R.id.cw_switch, if (alarm != null && !left) View.VISIBLE else View.GONE)
+        if (alarm == null) return
+        val button = if (left) R.id.cw_switch_left else R.id.cw_switch
+        val track = if (left) R.id.cw_switch_track_left else R.id.cw_switch_track
+        val thumb = if (left) R.id.cw_switch_thumb_left else R.id.cw_switch_thumb
+        val on = alarm.enabled
+        body.setInt(track, "setColorFilter", if (on) config.alarmColor else config.timeColor)
+        body.setInt(track, "setImageAlpha", if (on) 255 else 70)
+        body.setImageViewResource(
+            thumb,
+            if (on) R.drawable.cw_switch_thumb_on else R.drawable.cw_switch_thumb_off,
+        )
+        body.setInt(thumb, "setColorFilter", if (on) config.backgroundColor else config.timeColor)
+        body.setContentDescription(
+            button,
+            context.getString(if (on) R.string.cw_turn_off else R.string.cw_turn_on),
+        )
+        onSwitch?.let { body.setOnClickPendingIntent(button, it) }
     }
 
     private fun divider(body: RemoteViews, id: Int, visible: Boolean, color: Int, on: Boolean) {

@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/cw_body"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:baselineAligned="false"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:gravity="center"
+    android:orientation="horizontal"
+    android:padding="@dimen/cw_padding">
+    <FrameLayout
+        android:id="@+id/cw_switch_left"
+        android:layout_width="62dp"
+        android:layout_height="40dp">
+        <ImageView
+            android:id="@+id/cw_switch_track_left"
+            android:layout_width="50dp"
+            android:layout_height="28dp"
+            android:layout_gravity="start|center_vertical"
+            android:importantForAccessibility="no"
+            android:src="@drawable/cw_switch_track" />
+        <ImageView
+            android:id="@+id/cw_switch_thumb_left"
+            android:layout_width="50dp"
+            android:layout_height="28dp"
+            android:layout_gravity="start|center_vertical"
+            android:importantForAccessibility="no"
+            android:src="@drawable/cw_switch_thumb_on" />
+    </FrameLayout>
+    <LinearLayout
+        android:id="@+id/cw_column"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:gravity="center"
+        android:orientation="vertical">
+        <LinearLayout
+            android:id="@+id/cw_title_row"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <ImageView
+                android:id="@+id/cw_alarm_icon"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginEnd="@dimen/cw_icon_gap"
+                android:importantForAccessibility="no"
+                android:src="@drawable/cw_ic_alarm" />
+            <TextView
+                android:id="@+id/cw_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/cw_time_row"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/cw_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1" />
+            <ImageView
+                android:id="@+id/cw_divider"
+                android:layout_width="1.5dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="13dp"
+                android:layout_marginEnd="13dp"
+                android:importantForAccessibility="no"
+                android:scaleType="fitXY"
+                android:src="@drawable/cw_divider" />
+            <TextView
+                android:id="@+id/cw_utc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/cw_status_row"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/cw_utc_small"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1" />
+            <ImageView
+                android:id="@+id/cw_status_divider"
+                android:layout_width="1.5dp"
+                android:layout_height="16dp"
+                android:layout_marginStart="13dp"
+                android:layout_marginEnd="13dp"
+                android:importantForAccessibility="no"
+                android:scaleType="fitXY"
+                android:src="@drawable/cw_divider" />
+            <TextView
+                android:id="@+id/cw_when"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1" />
+        </LinearLayout>
+    </LinearLayout>
+    <FrameLayout
+        android:id="@+id/cw_switch"
+        android:layout_width="62dp"
+        android:layout_height="40dp">
+        <ImageView
+            android:id="@+id/cw_switch_track"
+            android:layout_width="50dp"
+            android:layout_height="28dp"
+            android:layout_gravity="end|center_vertical"
+            android:importantForAccessibility="no"
+            android:src="@drawable/cw_switch_track" />
+        <ImageView
+            android:id="@+id/cw_switch_thumb"
+            android:layout_width="50dp"
+            android:layout_height="28dp"
+            android:layout_gravity="end|center_vertical"
+            android:importantForAccessibility="no"
+            android:src="@drawable/cw_switch_thumb_on" />
+    </FrameLayout>
+</LinearLayout>

@@ -51,7 +51,10 @@ open class ClockWidgetProvider(private val kind: WidgetKind) : AppWidgetProvider
             val alarm = if (kind == WidgetKind.ALARM) {
                 // While Chrono is writing the file, keep what the widget shows. Another update follows.
                 val alarms = ChronoAlarms.load(context) ?: return
-                alarms.find { it.id == config.alarmId }
+                alarms.find { it.id == config.alarmId }?.let { saved ->
+                    val target = AlarmSwitch.target(saved.id) ?: saved.enabled
+                    if (target == saved.enabled) saved else saved.switched(target)
+                }
             } else {
                 null
             }
@@ -70,8 +73,9 @@ open class ClockWidgetProvider(private val kind: WidgetKind) : AppWidgetProvider
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                 )
             }
+            val onSwitch = alarm?.let { AlarmSwitch.intent(context, widgetId, it) }
             val options = manager.getAppWidgetOptions(widgetId)
-            manager.updateAppWidget(widgetId, ClockWidgetRenderer.render(context, kind, config, options, alarm, open))
+            manager.updateAppWidget(widgetId, ClockWidgetRenderer.render(context, kind, config, options, alarm, open, onSwitch))
         }
     }
 }
