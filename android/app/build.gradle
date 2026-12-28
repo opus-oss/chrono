@@ -121,3 +121,6 @@ flutter {
     source '../..'
 }
 
+dependencies {
+    implementation project(":clock_widgets")
+}

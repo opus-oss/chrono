@@ -1,3 +1,4 @@
+import 'package:clock_app/theme/data/opus_theme.dart';
 import 'package:clock_app/theme/types/color_scheme.dart';
 
 import 'package:flutter/material.dart';
@@ -176,5 +177,6 @@ List<ColorSchemeData> defaultColorSchemes = [
     error: const Color.fromARGB(255, 224, 128, 117),
     onError: Colors.white,
     isDefault: true,
-  )
+  ),
+  ...opusColorSchemes,
 ];

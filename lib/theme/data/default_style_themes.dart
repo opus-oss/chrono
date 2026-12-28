@@ -1,3 +1,4 @@
+import 'package:clock_app/theme/data/opus_theme.dart';
 import 'package:clock_app/theme/types/style_theme.dart';
 
 List<StyleTheme> defaultStyleThemes = [
@@ -51,4 +52,5 @@ List<StyleTheme> defaultStyleThemes = [
     borderWidth: 0,
     isDefault: true,
   ),
+  ...opusStyleThemes,
 ];

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cw_widget_name">Custom clock</string>
+    <string name="cw_widget_description">Clock with your own font, colors, size, date format and next alarm</string>
+    <string name="cw_config_title">Clock widget</string>
+    <string name="cw_next_alarm">Next alarm</string>
+    <string name="cw_save">Save</string>
+    <string name="cw_theme">Theme</string>
+    <string name="cw_theme_custom">Custom</string>
+    <string name="cw_layout">Layout</string>
+    <string name="cw_alignment">Alignment</string>
+    <string name="cw_section_look">Look</string>
+    <string name="cw_section_time">Time</string>
+    <string name="cw_section_date">Date</string>
+    <string name="cw_section_alarm">Next alarm</string>
+    <string name="cw_section_background">Background</string>
+    <string name="cw_font">Font</string>
+    <string name="cw_bold">Bold</string>
+    <string name="cw_size">Size</string>
+    <string name="cw_color">Color</string>
+    <string name="cw_time_format">Hour format</string>
+    <string name="cw_leading_zero">Leading zero</string>
+    <string name="cw_am_pm">Show AM/PM</string>
+    <string name="cw_show_date">Show date</string>
+    <string name="cw_date_format">Format</string>
+    <string name="cw_date_custom">Custom…</string>
+    <string name="cw_date_pattern">Pattern, e.g. EEEE d MMMM</string>
+    <string name="cw_show_alarm">Show next alarm</string>
+    <string name="cw_opacity">Opacity</string>
+    <string name="cw_hue">Hue</string>
+    <string name="cw_saturation">Saturation</string>
+    <string name="cw_brightness">Brightness</string>
+    <string name="cw_hex">Hex color</string>
+    <string name="cw_ok">OK</string>
+    <string name="cw_cancel">Cancel</string>
+    <string name="cw_layout_stacked">Time over date</string>
+    <string name="cw_layout_date_first">Date over time</string>
+    <string name="cw_layout_side">Side by side</string>
+    <string name="cw_layout_tall">Hours over minutes</string>
+    <string name="cw_align_start">Left</string>
+    <string name="cw_align_center">Center</string>
+    <string name="cw_align_end">Right</string>
+    <string name="cw_hours_system">Follow system</string>
+    <string name="cw_hours_12">12-hour</string>
+    <string name="cw_hours_24">24-hour</string>
+</resources>
