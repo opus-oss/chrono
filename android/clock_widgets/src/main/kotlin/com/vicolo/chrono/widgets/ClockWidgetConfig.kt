@@ -3,11 +3,19 @@ package com.vicolo.chrono.widgets
 import android.content.Context
 import org.json.JSONObject
 
-enum class ClockLayout(val label: Int, val layout: Int) {
-    STACKED(R.string.cw_layout_stacked, R.layout.cw_stacked),
-    DATE_FIRST(R.string.cw_layout_date_first, R.layout.cw_date_first),
-    SIDE_BY_SIDE(R.string.cw_layout_side, R.layout.cw_side_by_side),
-    TALL(R.string.cw_layout_tall, R.layout.cw_tall),
+enum class WidgetKind(val provider: Class<out ClockWidgetProvider>) {
+    CLOCK(ClockWidgetProvider::class.java),
+    /** Local time and UTC, split by a divider. */
+    DUAL(DualClockWidgetProvider::class.java),
+    /** One alarm the user picked. */
+    ALARM(AlarmWidgetProvider::class.java),
+}
+
+enum class ClockLayout(val label: Int) {
+    STACKED(R.string.cw_layout_stacked),
+    DATE_FIRST(R.string.cw_layout_date_first),
+    SIDE_BY_SIDE(R.string.cw_layout_side),
+    TALL(R.string.cw_layout_tall),
 }
 
 enum class ClockAlignment(val label: Int) {
@@ -33,6 +41,7 @@ enum class ClockFont(val label: String, val family: String) {
     MEDIUM("Sans medium", "sans-serif-medium"),
     BLACK("Sans black", "sans-serif-black"),
     CONDENSED("Condensed", "sans-serif-condensed"),
+    CONDENSED_LIGHT("Condensed light", "sans-serif-condensed-light"),
     SMALLCAPS("Small caps", "sans-serif-smallcaps"),
     SERIF("Serif", "serif"),
     MONO("Mono", "monospace"),
@@ -60,11 +69,15 @@ enum class ClockTheme(
 data class ClockWidgetConfig(
     val layout: ClockLayout = ClockLayout.STACKED,
     val alignment: ClockAlignment = ClockAlignment.CENTER,
-    val font: ClockFont = ClockFont.MONO,
+    val font: ClockFont = ClockFont.LIGHT,
     val bold: Boolean = false,
     val hourFormat: HourFormat = HourFormat.SYSTEM,
     val leadingZero: Boolean = false,
     val showAmPm: Boolean = true,
+    /** Fills the widget and ignores the three sizes below. */
+    val autoSize: Boolean = true,
+    /** Draws the minutes (when they have their own line) or the UTC time in the alarm color. */
+    val accentMinutes: Boolean = true,
     val timeSize: Int = 56,
     val timeColor: Int = ClockTheme.OPUS_DARK.time,
     val showDate: Boolean = true,
@@ -76,6 +89,14 @@ data class ClockWidgetConfig(
     val alarmColor: Int = ClockTheme.OPUS_DARK.alarm,
     val backgroundColor: Int = ClockTheme.OPUS_DARK.background,
     val backgroundOpacity: Int = ClockTheme.OPUS_DARK.opacity,
+    val border: Boolean = true,
+    val divider: Boolean = true,
+    val localLabel: String = "Local",
+    val utcLabel: String = "UTC",
+    /** Shows the UTC time next to the alarm time. */
+    val showUtc: Boolean = true,
+    /** See [ChronoAlarm.id]. 0 until an alarm is picked. */
+    val alarmId: Long = 0,
 ) {
     val theme: ClockTheme?
         get() = ClockTheme.values().find {
@@ -99,6 +120,8 @@ data class ClockWidgetConfig(
         .put("hourFormat", hourFormat.name)
         .put("leadingZero", leadingZero)
         .put("showAmPm", showAmPm)
+        .put("autoSize", autoSize)
+        .put("accentMinutes", accentMinutes)
         .put("timeSize", timeSize)
         .put("timeColor", timeColor)
         .put("showDate", showDate)
@@ -110,6 +133,12 @@ data class ClockWidgetConfig(
         .put("alarmColor", alarmColor)
         .put("backgroundColor", backgroundColor)
         .put("backgroundOpacity", backgroundOpacity)
+        .put("border", border)
+        .put("divider", divider)
+        .put("localLabel", localLabel)
+        .put("utcLabel", utcLabel)
+        .put("showUtc", showUtc)
+        .put("alarmId", alarmId)
 
     fun save(context: Context, widgetId: Int) =
         prefs(context).edit().putString(widgetId.toString(), toJson().toString()).apply()
@@ -133,6 +162,8 @@ data class ClockWidgetConfig(
                 hourFormat = json.enum("hourFormat", d.hourFormat),
                 leadingZero = json.optBoolean("leadingZero", d.leadingZero),
                 showAmPm = json.optBoolean("showAmPm", d.showAmPm),
+                autoSize = json.optBoolean("autoSize", d.autoSize),
+                accentMinutes = json.optBoolean("accentMinutes", d.accentMinutes),
                 timeSize = json.optInt("timeSize", d.timeSize),
                 timeColor = json.optInt("timeColor", d.timeColor),
                 showDate = json.optBoolean("showDate", d.showDate),
@@ -144,6 +175,12 @@ data class ClockWidgetConfig(
                 alarmColor = json.optInt("alarmColor", d.alarmColor),
                 backgroundColor = json.optInt("backgroundColor", d.backgroundColor),
                 backgroundOpacity = json.optInt("backgroundOpacity", d.backgroundOpacity),
+                border = json.optBoolean("border", d.border),
+                divider = json.optBoolean("divider", d.divider),
+                localLabel = json.optString("localLabel", d.localLabel),
+                utcLabel = json.optString("utcLabel", d.utcLabel),
+                showUtc = json.optBoolean("showUtc", d.showUtc),
+                alarmId = json.optLong("alarmId", d.alarmId),
             )
         }
 

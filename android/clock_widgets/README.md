@@ -1,7 +1,11 @@
 # Clock widgets
 
-A self-contained Android library that adds one configurable clock widget to
-Chrono, for the home screen and the lock screen widget page.
+A self-contained Android library that adds three configurable widgets to
+Chrono, for the home screen and the lock screen widget page:
+
+- **Custom clock**: time, date and the phone's next alarm.
+- **Local | UTC**: a full-width strip with both times and a divider.
+- **Single alarm**: one Chrono alarm you pick, with its UTC time.
 
 ## Build the APK
 
@@ -67,3 +71,6 @@ git merge upstream/master
   shown instead, as in the status bar.
 - Fonts are limited to the families built into Android. Launchers do not load
   font files from other apps' widgets.
+- The single alarm widget reads Chrono's own alarm file, `alarms.txt`, and never
+  writes to it. `AlarmFileWatcher` redraws the widget when Chrono saves that
+  file. If upstream changes the format, `ChronoAlarms.kt` is the file to update.

@@ -15,9 +15,45 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/cw_clock_widget_info" />
         </receiver>
+        <receiver
+            android:name=".DualClockWidgetProvider"
+            android:exported="false"
+            android:label="@string/cw_dual_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/cw_dual_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".AlarmWidgetProvider"
+            android:exported="false"
+            android:label="@string/cw_alarm_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/cw_alarm_widget_info" />
+        </receiver>
+
+        <!-- Starts with the app's process and redraws alarm widgets. Serves no data. -->
+        <provider
+            android:name=".AlarmFileWatcher"
+            android:authorities="${applicationId}.clock_widgets"
+            android:exported="false" />
 
         <!-- Exported because launchers start it when a widget is added. It only
-             accepts ids that belong to ClockWidgetProvider. -->
+             accepts ids that belong to the widgets above. -->
         <activity
             android:name=".ClockWidgetConfigActivity"
             android:excludeFromRecents="true"
