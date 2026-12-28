@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cw_ground">#1B1E1F</color>
+    <color name="cw_panel">#222627</color>
+    <color name="cw_raised">#2E3334</color>
+    <color name="cw_ink">#E7E4D9</color>
+    <color name="cw_ink_soft">#B1AFA1</color>
+    <color name="cw_accent">#D98A3D</color>
+    <color name="cw_on_accent">#1B1E1F</color>
+</resources>

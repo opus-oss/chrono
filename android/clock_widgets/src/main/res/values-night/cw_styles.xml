@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="cw_ConfigTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/cw_ground</item>
+        <item name="android:statusBarColor">@color/cw_ground</item>
+        <item name="android:navigationBarColor">@color/cw_ground</item>
+        <item name="android:colorBackground">@color/cw_panel</item>
+        <item name="android:colorAccent">@color/cw_accent</item>
+        <item name="android:textColorPrimary">@color/cw_ink</item>
+        <item name="android:textColorSecondary">@color/cw_ink_soft</item>
+    </style>
+</resources>

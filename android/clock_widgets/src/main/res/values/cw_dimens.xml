@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="cw_corner_radius">16dp</dimen>
+    <dimen name="cw_padding">16dp</dimen>
+    <dimen name="cw_icon_gap">5dp</dimen>
+</resources>
