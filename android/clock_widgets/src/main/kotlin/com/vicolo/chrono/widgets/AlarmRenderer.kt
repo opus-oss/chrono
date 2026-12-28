@@ -27,7 +27,10 @@ object AlarmRenderer {
     private const val UTC_SCALE = 0.55f
     private const val DIVIDER_ROOM_DP = 29
     private const val GAP_DP = 11
-    private const val ONE_LINE_BELOW_DP = 70
+    /** The time's digits are at least this high, or the layout gives up something else. */
+    private const val MIN_DIGITS_DP = 24
+    private const val MIN_DIGITS_BESIDE_UTC_DP = 14
+    private const val MIN_TITLE_SCALE = 0.75f
     private const val SWITCH_WIDTH_DP = 62
     private const val SWITCH_HEIGHT_DP = 40
 
@@ -43,9 +46,16 @@ object AlarmRenderer {
         val padding = 2 * context.resources.getDimension(R.dimen.cw_padding)
         val fullWidth = max(1f, context.dp(if (widthDp > 0) widthDp else 300) - padding)
         val height = max(1f, context.dp(if (heightDp > 0) heightDp else 130) - padding)
-        // A low widget has everything on two lines, with the switch beside them.
-        val oneLine = height < context.dp(ONE_LINE_BELOW_DP)
         val switch = config.showSwitch && alarm != null
+        val perSp = ClockWidgetRenderer.sp(context, 1)
+        val small = if (config.autoSize) (min(height, fullWidth * 0.8f) / perSp * 0.15f).toInt().coerceIn(12, 18) else config.alarmSize
+        val line = measure(context, styled("0", config), small).height
+        val gap = context.dp(GAP_DP)
+        val switchHeight = if (switch) context.dp(SWITCH_HEIGHT_DP).toFloat() else 0f
+        val belowRow = line + gap + context.dp(4)
+        // A widget too low for the title, time and status rows has the switch beside the text instead.
+        val room = height - max(line, switchHeight) - gap - belowRow
+        val oneLine = room < max(height * 0.35f, context.dp(MIN_DIGITS_DP).toFloat())
         val switchWidth = if (switch) context.dp(SWITCH_WIDTH_DP) else 0
         val width = if (oneLine) max(1f, fullWidth - switchWidth) else fullWidth
         val titleWidth = fullWidth - switchWidth
@@ -54,7 +64,6 @@ object AlarmRenderer {
         // With a switch in its row, the title starts right after it or at the other end.
         body.align(R.id.cw_title_row, if (switch && !oneLine) ClockAlignment.START else config.alignment)
         switch(context, body, config, alarm?.takeIf { switch }, onSwitch)
-        val perSp = ClockWidgetRenderer.sp(context, 1)
 
         if (alarm == null) {
             val message = styled(context.getString(R.string.cw_alarm_missing), config)
@@ -74,32 +83,43 @@ object AlarmRenderer {
         val time = timeText(context, config, alarm, shade(config.dateColor))
         val name = alarm.label.ifBlank { context.getString(R.string.cw_alarm) }
         val status = status(context, config, alarm)
-        // A low widget has the UTC time next to the alarm time, a taller one below it.
-        val utcBeside = oneLine && config.showUtc
-        val utcBelow = !oneLine && config.showUtc
-        val utc = utcText(config, alarm, shade(config.dateColor), if (oneLine) 0.5f else 0.85f)
+        val timeSize = if (config.autoSize) ClockWidgetRenderer.AUTO_TIME_SP else config.timeSize
+        val timeBox = measure(context, time, timeSize)
+        fun utc(suffixScale: Float) = utcText(config, alarm, shade(config.dateColor), suffixScale)
+        fun besideWidth(utc: CharSequence) = measure(context, utc, (timeSize * UTC_SCALE).toInt()).width
+        // A low widget has the UTC time next to the alarm time. If that is too narrow, or
+        // the widget is taller, it goes below, and a widget with room for neither has none.
+        val besideScale = max(1f, width - context.dp(DIVIDER_ROOM_DP)) / (timeBox.width + besideWidth(utc(0.5f)))
+        val utcBeside = oneLine && config.showUtc &&
+            (besideScale >= 1f || timeBox.digits * besideScale >= context.dp(MIN_DIGITS_BESIDE_UTC_DP))
+        val utcBelow = config.showUtc && !utcBeside &&
+            (!oneLine || height - line - gap - belowRow >= context.dp(MIN_DIGITS_DP))
+        val below = !oneLine || utcBelow
+        val utc = utc(if (utcBeside) 0.5f else 0.85f)
 
-        val title = if (oneLine) SpannableStringBuilder(styled("$name  ", config)).apply {
+        val nameText = styled(name, config)
+        val both = if (oneLine) SpannableStringBuilder(styled("$name  ", config)).apply {
             append(status)
             // The days of the week bring their own colors.
             if (alarm.weekdays.isEmpty() || !on) {
                 setSpan(ForegroundColorSpan(config.dateColor), length - status.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
-        } else styled(name, config)
-        val small = if (config.autoSize) (min(height, width * 0.8f) / perSp * 0.15f).toInt().coerceIn(12, 18) else config.alarmSize
+        } else nameText
+        val titleRoom = titleWidth - context.resources.getDimension(R.dimen.cw_icon_gap)
+        fun titleFit(text: CharSequence) = min(1f, titleRoom / (measure(context, text, small).width + small * 1.2f * perSp))
+        // Rather than a tiny title, the date goes. Snoozed, skipped and off always stay.
+        val title = if (titleFit(both) < MIN_TITLE_SCALE && on && !alarm.snoozed) nameText else both
         val titleSize = measure(context, title, small)
         val statusSize = measure(context, status, small)
-        val titleScale = min(1f, (titleWidth - context.resources.getDimension(R.dimen.cw_icon_gap)) / (titleSize.width + small * 1.2f * perSp))
-        val utcSmall = if (utcBelow) measure(context, utc, small).width + context.dp(DIVIDER_ROOM_DP) else 0f
-        val statusScale = min(1f, width / (statusSize.width + utcSmall))
+        val titleScale = titleFit(title)
+        val utcSmall = if (utcBelow) measure(context, utc, small).width else 0f
+        val statusRoom = width - if (utcBelow && !oneLine) context.dp(DIVIDER_ROOM_DP) else 0
+        val statusScale = min(1f, max(1f, statusRoom) / max(1f, utcSmall + if (oneLine) 0f else statusSize.width))
 
-        val timeSize = if (config.autoSize) ClockWidgetRenderer.AUTO_TIME_SP else config.timeSize
-        val timeBox = measure(context, time, timeSize)
-        val utcWidth = if (utcBeside) measure(context, utc, (timeSize * UTC_SCALE).toInt()).width else 0f
+        val utcWidth = if (utcBeside) besideWidth(utc) else 0f
         val dividerRoom = if (utcBeside) context.dp(DIVIDER_ROOM_DP) else 0
-        val gap = context.dp(GAP_DP)
-        val switchHeight = if (switch && !oneLine) context.dp(SWITCH_HEIGHT_DP).toFloat() else 0f
-        val rows = max(titleSize.height * titleScale, switchHeight) + gap + if (oneLine) 0f else statusSize.height * statusScale + gap + context.dp(4)
+        val titleHeight = max(titleSize.height * titleScale, if (oneLine) 0f else switchHeight)
+        val rows = titleHeight + gap + if (below) statusSize.height * statusScale + gap + context.dp(4) else 0f
         val timeScale = minOf(
             1f,
             max(1f, width - dividerRoom) / (timeBox.width + utcWidth),
@@ -122,12 +142,13 @@ object AlarmRenderer {
             body.setViewLayoutHeight(R.id.cw_divider, timeBox.digits * timeScale, TypedValue.COMPLEX_UNIT_PX)
         }
 
-        body.setViewVisibility(R.id.cw_status_row, if (oneLine) View.GONE else View.VISIBLE)
+        body.setViewVisibility(R.id.cw_status_row, if (below) View.VISIBLE else View.GONE)
         body.setViewPadding(R.id.cw_status_row, 0, gap + context.dp(4), 0, 0)
-        divider(body, R.id.cw_status_divider, utcBelow, config.alarmColor, on)
+        divider(body, R.id.cw_status_divider, utcBelow && !oneLine, config.alarmColor, on)
         body.setViewVisibility(R.id.cw_utc_small, if (utcBelow) View.VISIBLE else View.GONE)
         body.setTextViewText(R.id.cw_utc_small, utc)
         body.text(R.id.cw_utc_small, small * statusScale, shade(config.timeColor))
+        body.setViewVisibility(R.id.cw_when, if (oneLine) View.GONE else View.VISIBLE)
         body.setTextViewText(R.id.cw_when, status)
         body.text(R.id.cw_when, small * statusScale, config.dateColor)
         return ClockWidgetRenderer.frame(context, config, body, onClick)
