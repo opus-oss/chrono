@@ -1,6 +1,7 @@
 package com.vicolo.chrono.widgets
 
 import android.app.Activity
+import android.app.TimePickerDialog
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
@@ -35,6 +36,9 @@ class ClockWidgetConfigActivity : Activity() {
     private var kind = WidgetKind.CLOCK
     private var alarms = emptyList<ChronoAlarm>()
     private var config = ClockWidgetConfig()
+    /** The alarm to create on saving, if the widget is to get a new one. */
+    private var new = ChronoAlarms.new(7, 0)
+    private val addsAlarm get() = config.alarmId == ChronoAlarms.NEW_ALARM && ChronoAlarms.ready(this)
 
     private lateinit var preview: FrameLayout
     private lateinit var form: LinearLayout
@@ -61,10 +65,12 @@ class ClockWidgetConfigActivity : Activity() {
         if (kind == WidgetKind.ALARM) {
             alarms = ChronoAlarms.load(this).orEmpty().sortedBy { it.hour * 60 + it.minute }
             ChronoAlarms.load(this)?.let { ChronoAlarms.followEdits(this, it) }
-            if (alarms.none { it.id == config.alarmId }) {
-                // Start with the alarm that rings next.
-                val first = alarms.filter { it.next != null }.minByOrNull { it.next!! } ?: alarms.firstOrNull()
-                config = config.copy(alarmId = first?.id ?: 0)
+            if (config.alarmId != ChronoAlarms.NEW_ALARM && alarms.none { it.id == config.alarmId }) {
+                // Start with the next alarm that has no widget yet, or a new one.
+                val taken = ClockWidgetProvider.ids(this, kind).map { ClockWidgetConfig.load(this, it).alarmId }
+                val free = alarms.filter { it.id !in taken }
+                val first = free.filter { it.next != null }.minByOrNull { it.next!! } ?: free.firstOrNull()
+                config = config.copy(alarmId = first?.id ?: ChronoAlarms.NEW_ALARM)
             }
         }
         setContentView(buildScreen())
@@ -75,6 +81,7 @@ class ClockWidgetConfigActivity : Activity() {
 
     private fun save() {
         config.save(this, widgetId)
+        if (kind == WidgetKind.ALARM && addsAlarm) AlarmSwitch.add(this, new.hour, new.minute)
         ClockWidgetProvider.update(this, AppWidgetManager.getInstance(this), widgetId, kind)
         setResult(RESULT_OK, resultIntent())
         finish()
@@ -103,7 +110,8 @@ class ClockWidgetConfigActivity : Activity() {
             WidgetKind.CLOCK -> ClockWidgetRenderer.render(this, config, shownWidth, shownHeight, alarm)
             WidgetKind.DUAL -> DualClockRenderer.render(this, config, shownWidth, shownHeight, null)
             WidgetKind.ALARM -> AlarmRenderer.render(
-                this, config, shownWidth, shownHeight, alarms.find { it.id == config.alarmId }, null,
+                this, config, shownWidth, shownHeight,
+                alarms.find { it.id == config.alarmId } ?: new.takeIf { addsAlarm }, null,
             )
         }
         preview.removeAllViews()
@@ -168,7 +176,7 @@ class ClockWidgetConfigActivity : Activity() {
         val clock = kind == WidgetKind.CLOCK
         val dual = kind == WidgetKind.DUAL
         if (kind == WidgetKind.ALARM) section(R.string.cw_alarm) {
-            if (alarms.isEmpty()) {
+            if (!ChronoAlarms.ready(context)) {
                 addView(TextView(context).apply {
                     setText(R.string.cw_no_alarms)
                     textSize = 16f
@@ -176,9 +184,10 @@ class ClockWidgetConfigActivity : Activity() {
                     setPadding(0, dp(14), 0, dp(14))
                 })
             } else {
-                choice(R.string.cw_alarm, alarms.map { describe(it) }, { alarms.indexOfFirst { it.id == config.alarmId } }) {
-                    update(config.copy(alarmId = alarms[it].id))
-                }
+                val ids = alarms.map { it.id } + ChronoAlarms.NEW_ALARM
+                val names = alarms.map { describe(it) } + getString(R.string.cw_new_alarm)
+                choice(R.string.cw_alarm, names, { ids.indexOf(config.alarmId) }) { update(config.copy(alarmId = ids[it])) }
+                newTime()
             }
             toggle(R.string.cw_show_switch, { config.showSwitch }) { update(config.copy(showSwitch = it)) }
             choice(
@@ -260,6 +269,23 @@ class ClockWidgetConfigActivity : Activity() {
     private fun describe(alarm: ChronoAlarm): String {
         val time = DateFormat.getTimeFormat(this).format(Date(alarm.moment()))
         return if (alarm.label.isBlank()) time else "$time  ${alarm.label}"
+    }
+
+    private fun LinearLayout.newTime() {
+        val time = Button(context).apply {
+            isAllCaps = false
+            textSize = 18f
+            setTextColor(color(R.color.cw_accent))
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 3f)
+            setOnClickListener {
+                TimePickerDialog(context, { _, hour, minute ->
+                    new = ChronoAlarms.new(hour, minute)
+                    update(config)
+                }, new.hour, new.minute, DateFormat.is24HourFormat(context)).show()
+            }
+        }
+        refreshers += { time.text = describe(new) }
+        row(R.string.cw_section_time, time) { addsAlarm }
     }
 
     private fun LinearLayout.field(label: Int, value: String, onEdit: (String) -> Unit) {

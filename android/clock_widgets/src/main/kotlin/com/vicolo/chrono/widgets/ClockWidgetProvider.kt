@@ -54,11 +54,11 @@ open class ClockWidgetProvider(private val kind: WidgetKind) : AppWidgetProvider
                 alarms.find { it.id == config.alarmId }?.let { saved ->
                     val target = AlarmSwitch.target(saved.id) ?: saved.enabled
                     if (target == saved.enabled) saved else saved.switched(target)
-                }
+                } ?: AlarmSwitch.adding()?.takeIf { config.alarmId == ChronoAlarms.NEW_ALARM }
             } else {
                 null
             }
-            val intent = if (kind == WidgetKind.ALARM && alarm == null) {
+            val intent = if (kind == WidgetKind.ALARM && alarm == null && config.alarmId != ChronoAlarms.NEW_ALARM) {
                 Intent(context, ClockWidgetConfigActivity::class.java)
                     .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -73,7 +73,7 @@ open class ClockWidgetProvider(private val kind: WidgetKind) : AppWidgetProvider
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                 )
             }
-            val onSwitch = alarm?.let { AlarmSwitch.intent(context, widgetId, it) }
+            val onSwitch = alarm?.takeIf { it.id != ChronoAlarms.NEW_ALARM }?.let { AlarmSwitch.intent(context, widgetId, it) }
             val options = manager.getAppWidgetOptions(widgetId)
             manager.updateAppWidget(widgetId, ClockWidgetRenderer.render(context, kind, config, options, alarm, open, onSwitch))
         }

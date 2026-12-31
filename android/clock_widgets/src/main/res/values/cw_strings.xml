@@ -8,11 +8,13 @@
     <string name="cw_alarm_description">One alarm you pick, with an on/off switch and its UTC time</string>
     <string name="cw_alarm">Alarm</string>
     <string name="cw_alarm_missing">Tap to pick an alarm</string>
+    <string name="cw_alarm_create">Tap to create an alarm</string>
+    <string name="cw_new_alarm">New alarm</string>
     <string name="cw_alarm_off">Off</string>
     <string name="cw_alarm_snoozed">Snoozed</string>
     <string name="cw_alarm_skipped">Skipping next</string>
     <string name="cw_alarm_daily">Every day</string>
-    <string name="cw_no_alarms">No alarms yet. Create one in Chrono first.</string>
+    <string name="cw_no_alarms">Chrono has not been opened yet. Save the widget, then tap it to open Chrono. It will show the first alarm you create.</string>
     <string name="cw_divider">Divider</string>
     <string name="cw_accent_utc">Accent UTC</string>
     <string name="cw_show_switch">Show on/off switch</string>

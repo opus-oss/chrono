@@ -66,7 +66,12 @@ object AlarmRenderer {
         switch(context, body, config, alarm?.takeIf { switch }, onSwitch)
 
         if (alarm == null) {
-            val message = styled(context.getString(R.string.cw_alarm_missing), config)
+            val message = styled(
+                context.getString(
+                    if (config.alarmId == ChronoAlarms.NEW_ALARM) R.string.cw_alarm_create else R.string.cw_alarm_missing,
+                ),
+                config,
+            )
             val size = measure(context, message, 16)
             body.setTextViewText(R.id.cw_title, message)
             body.text(R.id.cw_title, 16 * min(1f, (width - context.dp(24)) / size.width), config.dateColor)

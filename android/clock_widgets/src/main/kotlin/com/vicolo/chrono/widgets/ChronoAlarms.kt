@@ -39,11 +39,34 @@ object ChronoAlarms {
     const val FILE_NAME = "alarms.txt"
     private const val KNOWN = "known_alarms"
 
+    /** The alarm of a widget whose own alarm is still to be created. */
+    const val NEW_ALARM = -1L
+
     fun directory(context: Context) = File(context.getDir("flutter", Context.MODE_PRIVATE), "Clock")
+
+    /** False until Chrono has been opened once, which also asks for the permissions alarms need. */
+    fun ready(context: Context) = File(directory(context), FILE_NAME).exists()
+
+    /** An alarm that is still to be created. */
+    fun new(hour: Int, minute: Int): ChronoAlarm {
+        val ring = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, hour)
+            set(Calendar.MINUTE, minute)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        if (ring.timeInMillis <= System.currentTimeMillis()) ring.add(Calendar.DAY_OF_YEAR, 1)
+        return ChronoAlarm(
+            NEW_ALARM, "", hour, minute, enabled = true, daily = false, weekdays = emptySet(),
+            next = ring.timeInMillis, snoozed = false, skipped = false,
+        )
+    }
 
     /** Null if the file cannot be read, for example while Chrono is writing it. */
     fun load(context: Context): List<ChronoAlarm>? = try {
-        val list = JSONArray(File(directory(context), FILE_NAME).readText())
+        val file = File(directory(context), FILE_NAME)
+        // Without the file, Chrono has not saved any alarms yet.
+        val list = if (file.exists()) JSONArray(file.readText()) else JSONArray()
         (0 until list.length()).map { parse(list.getJSONObject(it)) }
     } catch (_: Exception) {
         null
@@ -86,6 +109,7 @@ object ChronoAlarms {
     /**
      * Chrono gives an alarm new ids when it is edited. If one id vanished and one
      * appeared since the last look, that was an edit, so its widgets move along.
+     * Widgets waiting for a new alarm take one that appeared without another vanishing.
      */
     fun followEdits(context: Context, alarms: List<ChronoAlarm>) {
         val prefs = context.getSharedPreferences("clock_widgets_alarms", Context.MODE_PRIVATE)
@@ -93,10 +117,16 @@ object ChronoAlarms {
         val before = prefs.getString(KNOWN, null)?.split(",")?.mapNotNull { it.toLongOrNull() } ?: now
         val gone = before - now.toSet()
         val added = now - before.toSet()
-        if (gone.size == 1 && added.size == 1) {
+        val replaced = when {
+            added.isEmpty() -> null
+            gone.isEmpty() -> NEW_ALARM
+            gone.size == 1 && added.size == 1 -> gone[0]
+            else -> null
+        }
+        if (replaced != null) {
             ClockWidgetProvider.ids(context, WidgetKind.ALARM).forEach { widget ->
                 val config = ClockWidgetConfig.load(context, widget)
-                if (config.alarmId == gone[0]) config.copy(alarmId = added[0]).save(context, widget)
+                if (config.alarmId == replaced) config.copy(alarmId = added.last()).save(context, widget)
             }
         }
         prefs.edit().putString(KNOWN, now.joinToString(",")).apply()
